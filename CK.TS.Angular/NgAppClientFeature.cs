@@ -2,34 +2,55 @@ using CK.AppIdentity;
 using CK.Core;
 using CK.TypeScript;
 using System.Diagnostics;
-using System.Linq;
 
 namespace CK.TS.Angular;
 
 /// <summary>
 /// The "NgApp" client feature: the client is an Angular application, the TypeScript framework of the client
 /// (<see cref="ITypeScriptFramework"/>) and its web build (<see cref="IWebAppBuild"/>: the Angular builder's output,
-/// "ng serve"). What it is comes from the build (its <see cref="Info"/>): its section has only compile time keys (its
-/// compile time model, <see cref="CK.Setup.TypeScriptClientCompileConfiguration"/>) and its options.
+/// "ng serve"). It requires the "TypeScript" feature of the client (<see cref="TypeScriptClientFeature"/>: its project).
+/// Its model is its web build (<see cref="NgAppConfiguration"/>: the request path, the dev server port).
 /// </summary>
 [PartyClientFeature( "NgApp", TypeActivation.Optional )]
-[CompileConfiguration<CK.Setup.TypeScriptClientCompileConfiguration>]
+[Requires<TypeScriptClientFeature>]
 public sealed class NgAppClientFeature : ClientFeature, ITypeScriptFramework, IWebAppBuild
 {
-    internal NgAppClientFeature( PartyClient client, ImmutableConfigurationSection configuration, ClientInfo info )
+    readonly TypeScriptClientFeature _typeScript;
+
+    /// <summary>
+    /// Initializes a new feature.
+    /// </summary>
+    /// <param name="client">The client.</param>
+    /// <param name="configuration">The "Local:PartyClient:{Name}:NgApp" configuration section.</param>
+    /// <param name="model">The configuration model.</param>
+    /// <param name="typeScript">The "TypeScript" feature of the client.</param>
+    public NgAppClientFeature( PartyClient client, ImmutableConfigurationSection configuration, NgAppConfiguration model, TypeScriptClientFeature typeScript )
         : base( client, configuration )
     {
-        Info = info;
+        Model = model;
+        _typeScript = typeScript;
     }
 
-    /// <inheritdoc />
-    public ClientInfo Info { get; }
+    /// <summary>
+    /// Gets the configuration model of the feature.
+    /// </summary>
+    public NgAppConfiguration Model { get; }
+
+    /// <summary>
+    /// Gets the path of the Angular project: the target project of the "TypeScript" feature of the client.
+    /// </summary>
+    public NormalizedPath ProjectPath => _typeScript.ProjectPath;
+
+    /// <summary>
+    /// Gets the output of the Angular application builder: "dist/{project folder}/browser".
+    /// </summary>
+    public NormalizedPath OutputPath => new NormalizedPath( "dist" ).AppendPart( ProjectPath.LastPart ).AppendPart( "browser" );
 
     /// <inheritdoc />
-    public NormalizedPath ProjectPath => Info.ProjectPath;
+    public string RequestPath => Model.RequestPath ?? NgAppConfiguration.GetDefaultRequestPath( Client.Name );
 
     /// <inheritdoc />
-    public NormalizedPath OutputPath => Info.OutputPath;
+    public int DevServerPort => Model.DevServerPort ?? 0;
 
     /// <summary>
     /// Gets "ng serve --port {port}" through the yarn of the project.
@@ -38,36 +59,57 @@ public sealed class NgAppClientFeature : ClientFeature, ITypeScriptFramework, IW
     /// <param name="port">The port of the dev server.</param>
     /// <returns>The process to start.</returns>
     public ProcessStartInfo GetDevServerStart( string yarnPath, int port ) => new ProcessStartInfo( "node", $"\"{yarnPath}\" ng serve --port {port}" );
-
-    /// <summary>
-    /// Contributes the facts of the client (<see cref="ClientInfo.Facts"/>, the facts of its TypeScript packages).
-    /// </summary>
-    /// <param name="builder">The description of the client.</param>
-    protected override void ContributeDescription( ClientDescriptionBuilder builder ) => builder.AddFacts( Info.Facts );
 }
 
 /// <summary>
-/// Creates the "NgApp" feature of the clients that declare it: the client applications of the <see cref="ClientDirectory"/>.
+/// The configuration model of the "NgApp" client feature: the web build of an Angular client. Its values are
+/// <see cref="ConfigurationLevel.Compile"/>: the Angular engine writes them in the "angular.json" of the client, the run
+/// time gets them from the generated code.
 /// </summary>
-public sealed class NgAppClientFeatureDriver : ClientFeatureDriver<NgAppClientFeature>
+[ConfigurationModel]
+public sealed class NgAppConfiguration : IConfigurationModel
 {
-    readonly ClientDirectory _directory;
+    /// <summary>
+    /// Gets the request path under which the party serves the client (the "baseHref" of the application):
+    /// "/{kebab-name}" by default ("MiniApp" is served under "/mini-app"), "/" for the default client. It must start with
+    /// a '/' and is unique among the clients of the App.
+    /// </summary>
+    [Compile]
+    public string? RequestPath { get; init; }
 
     /// <summary>
-    /// Initializes a new driver.
+    /// Gets the port of the dev server of the client: in Development, the host starts the dev server on this port
+    /// (unless something already listens on it) and forwards to it. Required, unique in the App.
     /// </summary>
-    /// <param name="directory">The client applications built by the application.</param>
-    public NgAppClientFeatureDriver( ClientDirectory directory ) => _directory = directory;
+    [Compile]
+    public int? DevServerPort { get; init; }
+
+    /// <summary>
+    /// Gets the default request path of a client: "/{kebab-name}".
+    /// </summary>
+    /// <param name="clientName">The client name.</param>
+    /// <returns>The default request path.</returns>
+    public static string GetDefaultRequestPath( string clientName ) => "/" + System.Text.Json.JsonNamingPolicy.KebabCaseLower.ConvertName( clientName );
 
     /// <inheritdoc />
-    protected override NgAppClientFeature? Create( IActivityMonitor monitor, PartyClient client, ImmutableConfigurationSection configuration )
+    public void Validate( IConfigurationValidationContext context )
     {
-        var info = _directory.Clients.FirstOrDefault( c => c.Name == client.Name );
-        if( info == null )
-        {
-            monitor.Error( $"The {client} declares \"NgApp\" but the application builds no client application '{client.Name}' (the builder declares it in its \"ckonf.json\")." );
-            return null;
-        }
-        return new NgAppClientFeature( client, configuration, info );
+        if( RequestPath != null && !RequestPath.StartsWith( '/' ) ) context.Error( $"'{context.Path}:RequestPath' is '{RequestPath}': it must start with a '/'." );
+        if( DevServerPort is <= 0 or > 65535 ) context.Error( $"'{context.Path}:DevServerPort' is {DevServerPort}: a port is expected." );
+    }
+}
+
+/// <summary>
+/// Creates the "NgApp" feature of the clients that declare it.
+/// </summary>
+public sealed class NgAppClientFeatureDriver : ClientFeatureDriver<NgAppClientFeature, NgAppConfiguration>
+{
+    /// <inheritdoc />
+    protected override NgAppClientFeature? Create( IActivityMonitor monitor, PartyClient client, ImmutableConfigurationSection configuration, NgAppConfiguration model )
+    {
+        // The requirements are checked: the "TypeScript" feature is here.
+        var typeScript = client.GetFeature<TypeScriptClientFeature>();
+        Throw.CheckState( typeScript != null );
+        return new NgAppClientFeature( client, configuration, model, typeScript );
     }
 }

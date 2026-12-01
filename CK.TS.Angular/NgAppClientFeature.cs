@@ -11,7 +11,7 @@ namespace CK.TS.Angular;
 /// "ng serve"). It requires the "TypeScript" feature of the client (<see cref="TypeScriptClientFeature"/>: its project).
 /// Its model is its web build (<see cref="NgAppConfiguration"/>: the request path, the dev server port).
 /// </summary>
-[PartyClientFeature( "NgApp", TypeActivation.Optional )]
+[PartyClientFeature( "NgApp" )]
 [Requires<TypeScriptClientFeature>]
 public sealed class NgAppClientFeature : ClientFeature, ITypeScriptFramework, IWebAppBuild
 {

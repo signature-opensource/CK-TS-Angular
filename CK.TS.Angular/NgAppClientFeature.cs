@@ -66,7 +66,6 @@ public sealed class NgAppClientFeature : ClientFeature, ITypeScriptFramework, IW
 /// <see cref="ConfigurationLevel.Compile"/>: the Angular engine writes them in the "angular.json" of the client, the run
 /// time gets them from the generated code.
 /// </summary>
-[ConfigurationModel]
 public sealed class NgAppConfiguration : IConfigurationModel
 {
     /// <summary>

@@ -12,10 +12,11 @@ namespace CK.TS.Angular.Tests;
 [TestFixture]
 public class NgAppAppBuilderContributorTests
 {
+    // The appJson is the "AppIdentity" section of the App.
     static (AppBuilderContext Context, bool Success) Contribute( string appJson )
     {
         var engine = new EngineConfiguration();
-        var section = ImmutableConfigurationSection.CreateFromJson( "ckonf:Apps", "Front", appJson );
+        var section = ImmutableConfigurationSection.CreateFromJson( "ckonf:Apps", "Front", $$"""{ "AppIdentity": {{appJson}} }""" );
         var app = new AppConfiguration( "Front", TestHelper.TestProjectFolder, TestHelper.TestProjectFolder, section, engine.FirstBinPath );
         app.ConfigurableTypes = [typeof( TypeScriptClientFeature ), typeof( NgAppClientFeature )];
         var context = new AppBuilderContext( engine, [app] );
@@ -54,8 +55,8 @@ public class NgAppAppBuilderContributorTests
         // A TypeScript client without framework is not a client application.
         all["Lib"].Kind.ShouldBe( ClientKind.None );
         // The web build is burnt.
-        context.Apps[0].CompileValues.ShouldContain( "Local:PartyClient:App:NgApp:RequestPath" );
-        context.Apps[0].CompileValues.ShouldContain( "Local:PartyClient:MiniApp:NgApp:DevServerPort" );
+        context.Apps[0].CompileValues.ShouldContain( "AppIdentity:Local:PartyClient:App:NgApp:RequestPath" );
+        context.Apps[0].CompileValues.ShouldContain( "AppIdentity:Local:PartyClient:MiniApp:NgApp:DevServerPort" );
     }
 
     [TestCase( """{ "NgApp": { "DevServerPort": 4200 } }""", "requires \"TypeScript\": add \"TypeScript\": true" )]

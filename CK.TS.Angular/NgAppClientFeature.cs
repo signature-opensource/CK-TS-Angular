@@ -21,11 +21,10 @@ public sealed class NgAppClientFeature : ClientFeature, ITypeScriptFramework, IW
     /// Initializes a new feature.
     /// </summary>
     /// <param name="client">The client.</param>
-    /// <param name="configuration">The "Local:PartyClient:{Name}:NgApp" configuration section.</param>
     /// <param name="model">The configuration model.</param>
     /// <param name="typeScript">The "TypeScript" feature of the client.</param>
-    public NgAppClientFeature( PartyClient client, ImmutableConfigurationSection configuration, NgAppConfiguration model, TypeScriptClientFeature typeScript )
-        : base( client, configuration )
+    public NgAppClientFeature( PartyClient client, NgAppConfiguration model, TypeScriptClientFeature typeScript )
+        : base( client )
     {
         Model = model;
         _typeScript = typeScript;
@@ -104,11 +103,11 @@ public sealed class NgAppConfiguration : IConfigurationModel
 public sealed class NgAppClientFeatureDriver : ClientFeatureDriver<NgAppClientFeature, NgAppConfiguration>
 {
     /// <inheritdoc />
-    protected override NgAppClientFeature? Create( IActivityMonitor monitor, PartyClient client, ImmutableConfigurationSection configuration, NgAppConfiguration model )
+    protected override NgAppClientFeature? Create( IActivityMonitor monitor, PartyClient client, NgAppConfiguration model )
     {
         // The requirements are checked: the "TypeScript" feature is here.
         var typeScript = client.GetFeature<TypeScriptClientFeature>();
         Throw.CheckState( typeScript != null );
-        return new NgAppClientFeature( client, configuration, model, typeScript );
+        return new NgAppClientFeature( client, model, typeScript );
     }
 }

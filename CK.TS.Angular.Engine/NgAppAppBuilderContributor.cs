@@ -25,17 +25,17 @@ public sealed class NgAppAppBuilderContributor : IAppBuilderContributor
     /// </summary>
     public const string NgAppFeatureName = "NgApp";
 
-    readonly AppIdentityAppBuilderContributor _appIdentity;
+    readonly PartyClientAppBuilderContributor _clients;
     readonly TypeScriptAppBuilderContributor _typeScript;
 
     /// <summary>
     /// Initializes a new contributor.
     /// </summary>
-    /// <param name="appIdentity">The parties and their declared clients.</param>
+    /// <param name="clients">The declared clients of the parties.</param>
     /// <param name="typeScript">The TypeScript configuration of the clients.</param>
-    public NgAppAppBuilderContributor( AppIdentityAppBuilderContributor appIdentity, TypeScriptAppBuilderContributor typeScript )
+    public NgAppAppBuilderContributor( PartyClientAppBuilderContributor clients, TypeScriptAppBuilderContributor typeScript )
     {
-        _appIdentity = appIdentity;
+        _clients = clients;
         _typeScript = typeScript;
     }
 
@@ -44,7 +44,7 @@ public sealed class NgAppAppBuilderContributor : IAppBuilderContributor
     {
         bool success = true;
         // A feature turned off ("NgApp": false) is not there.
-        foreach( var app in _appIdentity.Clients.Where( c => c.Features.TryGetValue( NgAppFeatureName, out var f ) && !string.Equals( f.Value, "false", StringComparison.OrdinalIgnoreCase ) )
+        foreach( var app in _clients.Clients.Where( c => c.Features.TryGetValue( NgAppFeatureName, out var f ) && !string.Equals( f.Value, "false", StringComparison.OrdinalIgnoreCase ) )
                                                 .GroupBy( c => c.App ) )
         {
             var requestPaths = new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase );

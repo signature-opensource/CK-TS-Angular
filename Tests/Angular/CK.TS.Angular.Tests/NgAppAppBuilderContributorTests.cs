@@ -21,10 +21,12 @@ public class NgAppAppBuilderContributorTests
         app.ConfigurableTypes = [typeof( TypeScriptClientFeature ), typeof( NgAppClientFeature )];
         var context = new AppBuilderContext( engine, [app] );
         var appIdentity = new AppIdentityAppBuilderContributor();
+        var clients = new PartyClientAppBuilderContributor( appIdentity );
         var success = appIdentity.Contribute( TestHelper.Monitor, context );
-        var typeScript = new TypeScriptAppBuilderContributor( appIdentity );
+        success &= clients.Contribute( TestHelper.Monitor, context );
+        var typeScript = new TypeScriptAppBuilderContributor( clients );
         success &= typeScript.Contribute( TestHelper.Monitor, context );
-        success &= new NgAppAppBuilderContributor( appIdentity, typeScript ).Contribute( TestHelper.Monitor, context );
+        success &= new NgAppAppBuilderContributor( clients, typeScript ).Contribute( TestHelper.Monitor, context );
         return (context, success);
     }
 

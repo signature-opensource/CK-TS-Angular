@@ -1,6 +1,5 @@
 using CK.Core;
 using CK.Setup;
-using System.IO;
 
 namespace CK.TS.Angular.Engine;
 
@@ -67,10 +66,7 @@ sealed class AngularJestSetupHandler : TypeScriptIntegrationContext.JestSetupHan
                 setupFilesAfterEnv: ['<rootDir>/{{JestSetupTSFileName}}']
             };
             """;
-        if( ShouldWriteAllowAutoUpdateFile( monitor, JestConfigFilePath, content ) )
-        {
-            File.WriteAllText( JestConfigFilePath, content );
-        }
+        WriteAllowAutoUpdateFile( monitor, JestConfigFilePath, content );
         return true;
     }
 
@@ -106,10 +102,7 @@ sealed class AngularJestSetupHandler : TypeScriptIntegrationContext.JestSetupHan
 
             HTMLCanvasElement.prototype.getContext = <typeof HTMLCanvasElement.prototype.getContext>jest.fn();
             """;
-        if( ShouldWriteAllowAutoUpdateFile( monitor, JestSetupTSFilePath, content ) )
-        {
-            File.WriteAllText( JestSetupTSFilePath, content );
-        }
+        WriteAllowAutoUpdateFile( monitor, JestSetupTSFilePath, content );
         return true;
     }
 

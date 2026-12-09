@@ -50,7 +50,10 @@ public class AngularTests
                                               // CK.Ng.Zorro.BackOffice
                                               typeof( CK.Ng.Zorro.BackOfficePackage ),
                                               typeof( CK.Ng.Zorro.ActionBarComponent ),
-                                              typeof( CK.Ng.Zorro.GenericFormComponent )
+                                              typeof( CK.Ng.Zorro.GenericFormComponent ),
+                                              // CK.Ng.Markdown: the "marked" library is made of ES modules in ".js" files
+                                              // (EsmInJsFiles): Jest must convert it (the ck-gen index loads it).
+                                              typeof( CK.Ng.Markdown.MarkdownPackage )
                                             );
         await configuration.RunSuccessfullyAsync();
         File.ReadAllText( angularJsonPath ).ShouldContain( "\"analytics\": false" );

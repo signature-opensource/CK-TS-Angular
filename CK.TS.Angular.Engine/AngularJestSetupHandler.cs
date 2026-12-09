@@ -1,5 +1,8 @@
 using CK.Core;
 using CK.Setup;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace CK.TS.Angular.Engine;
 
@@ -60,6 +63,10 @@ sealed class AngularJestSetupHandler : TypeScriptIntegrationContext.JestSetupHan
                     url: 'http://localhost' 
                     // Stop-CKTypeScriptSrv
                 },
+                // Jest runs CommonJS: the preset converts the ".mjs" files of the packages (and the Angular locales), it
+                // loads their ".js" files as they are. The libraries made of ES modules in ".js" files ([TypeScriptImportLibrary]
+                // with EsmInJsFiles) are added to its exceptions: Jest converts them too. This replaces the preset's patterns.
+                transformIgnorePatterns: ['{{GetTransformIgnorePattern( Context.EsmInJsFilesLibraries )}}'],
                 // The tests run against a real server (TestHelper.CreateTypeScriptTestRunner): the 5 seconds default of Jest
                 // is too short for a first test (a cold compilation and server calls) on a loaded machine.
                 testTimeout: 30000,
@@ -68,6 +75,20 @@ sealed class AngularJestSetupHandler : TypeScriptIntegrationContext.JestSetupHan
             """;
         WriteAllowAutoUpdateFile( monitor, JestConfigFilePath, content );
         return true;
+    }
+
+    /// <summary>
+    /// The pattern of the files that Jest loads as they are, as a JavaScript string literal content: the files of the
+    /// packages, except the ones of jest-preset-angular (its <c>createCjsPreset</c>: the ".mjs" files and the Angular
+    /// locales) and the ones of the libraries made of ES modules in ".js" files.
+    /// </summary>
+    /// <param name="esmInJsFiles">The names of the libraries made of ES modules in ".js" files.</param>
+    /// <returns>The pattern, its backslashes escaped for a JavaScript string.</returns>
+    internal static string GetTransformIgnorePattern( IEnumerable<string> esmInJsFiles )
+    {
+        var exceptions = new List<string> { @".*\.mjs$", @"@angular/common/locales/.*\.js$" };
+        exceptions.AddRange( esmInJsFiles.Select( name => Regex.Escape( name ) + "/" ) );
+        return $"node_modules/(?!({string.Join( '|', exceptions )}))".Replace( @"\", @"\\" );
     }
 
     protected override bool WriteJestSetupTSFile( IActivityMonitor monitor )

@@ -56,7 +56,9 @@ Before the integration, the engine adds the dependencies the Angular tests need 
 `jest-preset-angular`) and `less` (a workaround of an Angular CLI issue), and sets the Jest setup to the
 [`AngularJestSetupHandler`](AngularJestSetupHandler.cs): a Jest configuration with the `jest-preset-angular` preset
 in a `jsdom` environment (30 seconds test timeout), and a setup file for a zoneless application, or with zone.js when
-the application depends on `zone.js`. Both files start with a `//-AllowAutoUpdate` line: remove it to keep the engine
+the application depends on `zone.js`. Jest runs CommonJS: the preset converts the `.mjs` files of the packages and
+loads their `.js` files as they are, so the `transformIgnorePatterns` repeats the preset's exceptions and adds the
+libraries made of ES modules in `.js` files (`EsmInJsFiles` of `[TypeScriptImportLibrary]`, as `marked`). Both files start with a `//-AllowAutoUpdate` line: remove it to keep the engine
 from updating the file. In `tsconfig.spec.json`, the `jasmine` types are replaced by `jest` and `node`.
 
 ## The generated code

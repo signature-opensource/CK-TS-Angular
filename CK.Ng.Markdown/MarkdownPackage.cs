@@ -7,7 +7,8 @@ namespace CK.Ng.Markdown;
 /// <c>MarkdownComponent</c> (<c>&lt;ck-markdown [text]="..."&gt;</c>) to the generated code.
 /// </summary>
 [TypeScriptPackage]
-[TypeScriptImportLibrary( "marked", "^18", DependencyKind.Dependency )]
+// marked is made of ES modules in ".js" files ("type": "module", no CommonJS entry point): Jest must convert it.
+[TypeScriptImportLibrary( "marked", "^18", DependencyKind.Dependency, EsmInJsFiles = true )]
 [TypeScriptFile( "markdown.component.ts", "MarkdownComponent" )]
 public class MarkdownPackage : TypeScriptPackage
 {

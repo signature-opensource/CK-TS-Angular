@@ -15,7 +15,7 @@
     <ProjectReference Include="..\..\..\CK.Ng.Localization\CK.Ng.Localization.csproj" />
     <ProjectReference Include="..\..\..\CK.Ng.Markdown\CK.Ng.Markdown.csproj" />
     <ProjectReference Include="..\..\..\CK.Ng.PublicPage\CK.Ng.PublicPage.csproj" />
-    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0" />
+    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.1--ci.2" />
     <ProjectReference Include="..\..\..\CK.TS.Angular.Engine\CK.TS.Angular.Engine.csproj" />
   </ItemGroup>
   <ItemGroup>

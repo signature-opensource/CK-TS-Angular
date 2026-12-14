@@ -16,10 +16,10 @@ An Angular application is always integrated in `Inline` mode, with its tests: th
 `TypeScriptBinPathAspectConfiguration.IntegrationMode` must be `Inline` and `TypeScriptBinPathAspectConfiguration.AutoInstallJest`
 must be true, otherwise the run fails.
 
-### The "NgApp" clients of a "ckonf.json"
+### The "NgApp" clients of a "ckonf.jsonc"
 
 The [`NgAppAppBuilderContributor`](NgAppAppBuilderContributor.cs) completes the TypeScript configuration of the clients
-that the parties of a builder's `ckonf.json` declare with the "NgApp" client feature (the `TypeScriptAppBuilderContributor`
+that the parties of a builder's `ckonf.jsonc` declare with the "NgApp" client feature (the `TypeScriptAppBuilderContributor`
 of CK.TypeScript.Engine configures their "TypeScript" feature): the Compile view of its model gives the `RequestPath`
 of the client (it is then a client application) and its `DevServerPort`. A client that declares "NgApp" without
 "TypeScript" is an error, and the request paths are unique among the clients of an App.

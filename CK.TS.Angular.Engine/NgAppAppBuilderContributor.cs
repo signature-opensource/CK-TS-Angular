@@ -9,10 +9,9 @@ using System.Linq;
 namespace CK.TS.Angular.Engine;
 
 /// <summary>
-/// Completes the TypeScript configuration of the clients that declare the "NgApp" client feature
-/// (<see cref="NgAppClientFeature"/>) with their web build: the Compile view of its model (<see cref="NgAppConfiguration"/>)
-/// gives the <see cref="TypeScriptBinPathAspectConfiguration.RequestPath"/> of the client ("/{kebab-name}" by default: it
-/// is then a client application) and its <see cref="TypeScriptBinPathAspectConfiguration.DevServerPort"/>.
+/// Checks the clients that declare the "NgApp" client feature (<see cref="NgAppClientFeature"/>): the Compile view of its
+/// model (<see cref="NgAppConfiguration"/>) is their web build, that the engine (<see cref="NgAppClientsAttributeImpl"/>)
+/// reads to make them client applications.
 /// <list type="bullet">
 ///   <item>"NgApp" requires "TypeScript": a client that declares "NgApp" without "TypeScript" is an error.</item>
 ///   <item>The request paths are unique among the clients of an App.</item>
@@ -26,17 +25,14 @@ public sealed class NgAppAppBuilderContributor : IAppBuilderContributor
     public const string NgAppFeatureName = "NgApp";
 
     readonly PartyClientAppBuilderContributor _clients;
-    readonly TypeScriptAppBuilderContributor _typeScript;
 
     /// <summary>
     /// Initializes a new contributor.
     /// </summary>
     /// <param name="clients">The declared clients of the parties.</param>
-    /// <param name="typeScript">The TypeScript configuration of the clients.</param>
-    public NgAppAppBuilderContributor( PartyClientAppBuilderContributor clients, TypeScriptAppBuilderContributor typeScript )
+    public NgAppAppBuilderContributor( PartyClientAppBuilderContributor clients )
     {
         _clients = clients;
-        _typeScript = typeScript;
     }
 
     /// <inheritdoc />
@@ -50,8 +46,7 @@ public sealed class NgAppAppBuilderContributor : IAppBuilderContributor
             var requestPaths = new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase );
             foreach( var c in app )
             {
-                var ts = _typeScript.FindConfiguration( c );
-                if( ts == null )
+                if( !TypeScriptAppBuilderContributor.HasTypeScript( c ) )
                 {
                     monitor.Error( $"The {c} declares \"{NgAppFeatureName}\" that requires \"{TypeScriptAppBuilderContributor.FeatureName}\": add \"{TypeScriptAppBuilderContributor.FeatureName}\": true (or its section) to the client." );
                     success = false;
@@ -77,11 +72,7 @@ public sealed class NgAppAppBuilderContributor : IAppBuilderContributor
                 {
                     monitor.Error( $"The clients '{requestPaths[requestPath]}' and '{c.Name}' of {c.App} have the same request path '{requestPath}'." );
                     success = false;
-                    continue;
                 }
-                // The web build of the client: it is a client application.
-                ts.RequestPath = requestPath;
-                ts.DevServerPort = m.DevServerPort;
             }
         }
         return success;

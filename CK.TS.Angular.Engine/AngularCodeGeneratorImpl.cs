@@ -1,6 +1,8 @@
 using CK.Core;
+using CK.Engine.ReaDI;
 using CK.Setup;
 using CK.Transform.Core;
+using CK.TypeCache;
 using CK.TypeScript.CodeGen;
 using CSemVer;
 using System;
@@ -16,23 +18,30 @@ using CK.TypeScript.Transform;
 namespace CK.TS.Angular.Engine;
 
 /// <summary>
-/// Implements support for Angular projects.
+/// Implements support for Angular projects: the engine of <see cref="CKGenAppModule"/>. A TypeScript client that has it
+/// in its type set is an Angular application.
 /// </summary>
-public partial class AngularCodeGeneratorImpl : ITSCodeGeneratorFactory
+[ReaDI]
+public partial class AngularCodeGeneratorImpl : EngineAttributeImpl<ICachedType, AngularCodeGeneratorAttribute>
 {
     internal const string DefaultAngularCliVersion = "^22";
     const string _conflictFolderName = "_ckConflict_";
 
-    ITSCodeGenerator? ITSCodeGeneratorFactory.CreateTypeScriptGenerator( IActivityMonitor monitor, ITypeScriptContextInitializer initializer )
+    /// <summary>
+    /// Adds the Angular code generator to the global generators of the TypeScript client.
+    /// </summary>
+    /// <param name="monitor">The monitor.</param>
+    /// <param name="target">The TypeScript client.</param>
+    /// <param name="initializer">The initializer of its TypeScript context.</param>
+    [ReaDI]
+    public void AddAngularGenerator( IActivityMonitor monitor, TypeScriptGenContext target, TypeScriptInitializer initializer )
     {
-        if( initializer.BinPathConfiguration.IntegrationMode != CKGenIntegrationMode.Inline )
+        if( initializer.Configuration.IntegrationMode != CKGenIntegrationMode.Inline )
         {
-            monitor.Error( $"Angular application requires Inline IntegrationMode. '{initializer.BinPathConfiguration}' mode is not supported." );
-            return null;
+            monitor.Error( $"Angular application requires Inline IntegrationMode. '{initializer.Configuration}' mode is not supported." );
+            return;
         }
-        var codeGen = new AngularCodeGen();
-        initializer.RootMemory.Add( typeof( AngularCodeGen ), codeGen );
-        return codeGen;
+        initializer.AddGlobalGenerator( new AngularCodeGen() );
     }
 
     internal sealed partial class AngularCodeGen : ITSCodeGenerator, IAngularContext
@@ -181,7 +190,7 @@ public partial class AngularCodeGeneratorImpl : ITSCodeGeneratorFactory
                 {
                     return false;
                 }
-                var angularJsonPath = context.BinPathConfiguration.TargetProjectPath.AppendPart( "angular.json" );
+                var angularJsonPath = context.Configuration.TargetProjectPath.AppendPart( "angular.json" );
                 if( File.Exists( angularJsonPath ) )
                 {
                     monitor.Info( "Found existing 'angular.json' file." );
@@ -189,16 +198,16 @@ public partial class AngularCodeGeneratorImpl : ITSCodeGeneratorFactory
                 }
                 return CreateAngularApp( monitor, context );
 
-                static bool ValidateConfiguration( IActivityMonitor monitor, TypeScriptBinPathAspectConfiguration configuration )
+                static bool ValidateConfiguration( IActivityMonitor monitor, TypeScriptTargetConfiguration configuration )
                 {
                     if( configuration.IntegrationMode != CKGenIntegrationMode.Inline )
                     {
-                        monitor.Error( $"Angular application must always use TypeScriptBinPathAspectConfiguration.IntegrationMode = Inline." );
+                        monitor.Error( $"Angular application must always use \"IntegrationMode\": \"Inline\" (in \"{configuration.ConfigurationPath}\")." );
                         return false;
                     }
                     if( !configuration.AutoInstallJest )
                     {
-                        monitor.Error( $"Angular application must always have test support: TypeScriptBinPathAspectConfiguration.AutoInstallJest must be set to true." );
+                        monitor.Error( $"Angular application must always have test support: \"AutoInstallJest\" must be true (in \"{configuration.ConfigurationPath}\")." );
                         return false;
                     }
                     return true;
@@ -217,7 +226,7 @@ public partial class AngularCodeGeneratorImpl : ITSCodeGeneratorFactory
                         //               workingDirectory: e.TargetProjectPath.RemoveLastPart() );
                         //
 
-                        NormalizedPath targetProjectPath = context.BinPathConfiguration.TargetProjectPath;
+                        NormalizedPath targetProjectPath = context.Configuration.TargetProjectPath;
                         NormalizedPath tempFolderPath = targetProjectPath.AppendPart( "_ckNew_" );
                         NormalizedPath newFolderPath = tempFolderPath.AppendPart( targetProjectPath.LastPart.Replace( ' ', '_' ) );
                         NormalizedPath tempPackageJsonPath = tempFolderPath.AppendPart( "package.json" );
@@ -790,7 +799,7 @@ public partial class AngularCodeGeneratorImpl : ITSCodeGeneratorFactory
             //   committed project file (it is replaced), and the CLI doesn't prompt for it (a host starts "ng serve").
             // - The "ck-gen/ts-assets" folder is the first entry of the build assets.
             // - A client application served by its host: its base href is its request path and its dev server port is the configured one.
-            static void UpdateAngularJson( IActivityMonitor monitor, NormalizedPath angularJsonPath, TypeScriptBinPathAspectConfiguration configuration )
+            static void UpdateAngularJson( IActivityMonitor monitor, NormalizedPath angularJsonPath, TypeScriptTargetConfiguration configuration )
             {
                 var text = File.ReadAllText( angularJsonPath );
                 var root = JsonNode.Parse( text );

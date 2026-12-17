@@ -26,7 +26,7 @@ sealed class ComponentManager
         _context = context;
         _angularCore = angularCore;
         _routes = new Dictionary<ICachedType, NgRoute>();
-        _appComponentType = context.CodeContext.CurrentRun.ConfigurationGroup.TypeCache.Get( typeof( AppComponent ) );
+        _appComponentType = context.Target.App.Group.TypeCache.Get( typeof( AppComponent ) );
         _firstWithRoutes = RegisterNgRouteWithRoutes( _appComponentType, "CK/Angular", null, null );
         _namedComponents = new Dictionary<string, ITSDeclaredFileType>();
         _namedComponentsResolver = context.Root.Root.FindOrCreateTypeScriptFile( "CK/Angular/NamedComponentsResolver.ts" );
@@ -36,7 +36,7 @@ sealed class ComponentManager
     internal bool RegisterComponent( IActivityMonitor monitor, NgComponentAttributeImpl ngComponent, ITSDeclaredFileType tsType )
     {
         // Temporary...
-        var cachedType = _context.CodeContext.CurrentRun.ConfigurationGroup.TypeCache.Get( ngComponent.DecoratedType );
+        var cachedType = _context.Target.App.Group.TypeCache.Get( ngComponent.DecoratedType );
         // Named component registration.
         if( typeof( INgNamedComponent ).IsAssignableFrom( ngComponent.DecoratedType ) )
         {

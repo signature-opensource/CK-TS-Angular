@@ -7,22 +7,27 @@ Jest setup in line with the configuration, and upgrades an application that is o
 the engine (Angular 22, the major of `AngularCodeGeneratorImpl.DefaultAngularCliVersion`, `"^22"`).
 
 A package doesn't need to reference this engine: CK.TS.Angular declares it as its engine
-(`[assembly: CK.Setup.RequiredEngine( "CK.TS.Angular.Engine" )]`), and its `CKGenAppModule` type triggers the
-[`AngularCodeGeneratorImpl`](AngularCodeGeneratorImpl.cs).
+(`[assembly: CK.Setup.RequiredEngine( "CK.TS.Angular.Engine" )]`), and the `[AngularCodeGenerator]` of its
+`CKGenAppModule` type triggers the [`AngularCodeGeneratorImpl`](AngularCodeGeneratorImpl.cs): an engine handler
+(CK.Engine.ReaDI) that adds the Angular code generator to the global generators (`TypeScriptInitializer.AddGlobalGenerator`)
+of the TypeScript clients that have `CKGenAppModule` in their type set.
 
 ## The configuration
 
-An Angular application is always integrated in `Inline` mode, with its tests: the
-`TypeScriptBinPathAspectConfiguration.IntegrationMode` must be `Inline` and `TypeScriptBinPathAspectConfiguration.AutoInstallJest`
-must be true, otherwise the run fails.
+An Angular application is always integrated in `Inline` mode, with its tests: the `IntegrationMode` of its "TypeScript"
+client feature (`TypeScriptTargetConfiguration.IntegrationMode`) must be `Inline` and its `AutoInstallJest` must be true,
+otherwise the run fails.
 
 ### The "NgApp" clients of a "ckonf.jsonc"
 
-The [`NgAppAppBuilderContributor`](NgAppAppBuilderContributor.cs) completes the TypeScript configuration of the clients
-that the parties of a builder's `ckonf.jsonc` declare with the "NgApp" client feature (the `TypeScriptAppBuilderContributor`
-of CK.TypeScript.Engine configures their "TypeScript" feature): the Compile view of its model gives the `RequestPath`
-of the client (it is then a client application) and its `DevServerPort`. A client that declares "NgApp" without
-"TypeScript" is an error, and the request paths are unique among the clients of an App.
+The engine of the "NgApp" client feature, [`NgAppClientsAttributeImpl`](NgAppClientsAttributeImpl.cs) (the
+`[NgAppClients]` of `NgAppClientFeatureDriver`), makes the TypeScript clients that declare "NgApp" client applications
+(`TypeScriptTargets.SetClientApplication`): its model (`NgAppConfiguration`) gives the request path of the client
+(`/{kebab-name}` by default) and its `DevServerPort`.
+
+The [`NgAppAppBuilderContributor`](NgAppAppBuilderContributor.cs) checks the clients that the parties of a builder's
+`ckonf.jsonc` declare with the "NgApp" client feature: the Compile view of its model is their web build. A client that
+declares "NgApp" without "TypeScript" is an error, and the request paths are unique among the clients of an App.
 
 ## The Angular application
 
@@ -48,8 +53,8 @@ On every run, after the integration, the engine updates the `angular.json`:
 
 - the Angular CLI analytics are disabled (`"cli": { "analytics": false }`), replacing any analytics identifier;
 - the `ck-gen/ts-assets` folder is the first entry of the build `assets`;
-- for a client application served by its host (a configuration with a `RequestPath`, see
-  [CK.TypeScript](https://github.com/signature-opensource/CK-TypeScript/blob/stable/CK.TypeScript/README.md#client-applications)),
+- for a client application served by its host (a client with a request path, see
+  [CK.TypeScript](https://github.com/signature-opensource/CK-TypeScript/blob/stable/CK.TypeScript/README.md#the-typescript-clients)),
   the `baseHref` is the request path (with a trailing `/`) and the port of the `serve` target is the `DevServerPort`.
 
 Before the integration, the engine adds the dependencies the Angular tests need (`@angular/platform-browser`,

@@ -6,6 +6,7 @@ using CK.Testing;
 using NUnit.Framework;
 using Shouldly;
 using System.IO;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using static CK.Testing.MonitorTestHelper;
 using CK.Ng.PublicPage;
@@ -27,8 +28,7 @@ public class AngularTests
 
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         var ts = configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath );
-        ts.ActiveCultures.Add( NormalizedCultureInfo.EnsureNormalizedCultureInfo( "fr" ) );
-        ts.ActiveCultures.Add( NormalizedCultureInfo.EnsureNormalizedCultureInfo( "en-GB" ) );
+        ts["ActiveCultures"] = new JsonArray( "fr", "en-GB" );
 
         configuration.FirstBinPath.Assemblies.Add( "CK.TS.Angular" );
         configuration.FirstBinPath.Types.Add( typeof( DemoNgModule ),
@@ -95,9 +95,7 @@ public class AngularTests
         configuration.FirstBinPath.Path = TestHelper.BinFolder;
 
         var ts = configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath );
-        ts.ActiveCultures.Add( NormalizedCultureInfo.EnsureNormalizedCultureInfo( "fr" ) );
-        ts.ActiveCultures.Add( NormalizedCultureInfo.EnsureNormalizedCultureInfo( "en-GB" ) );
-        ts.ActiveCultures.Add( NormalizedCultureInfo.EnsureNormalizedCultureInfo( "nl-BE" ) );
+        ts["ActiveCultures"] = new JsonArray( "fr", "en-GB", "nl-BE" );
 
         configuration.FirstBinPath.Assemblies.Add( "CK.TS.Angular" );
         configuration.FirstBinPath.Assemblies.Add( "CK.Ng.Localization" );

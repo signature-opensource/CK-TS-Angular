@@ -273,8 +273,7 @@ public class AngularUpgradeEngineTests
     {
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         var ts = configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( app );
-        ts.ActiveCultures.Add( NormalizedCultureInfo.EnsureNormalizedCultureInfo( "fr" ) );
-        ts.ActiveCultures.Add( NormalizedCultureInfo.EnsureNormalizedCultureInfo( "en-GB" ) );
+        ts["ActiveCultures"] = new System.Text.Json.Nodes.JsonArray( "fr", "en-GB" );
         configuration.FirstBinPath.Assemblies.Add( "CK.TS.Angular" );
         configuration.FirstBinPath.Types.Add( typeof( CK.MiscDemo.DemoNgModule ),
                                               typeof( CK.MiscDemo.AppRoutedComponent ),

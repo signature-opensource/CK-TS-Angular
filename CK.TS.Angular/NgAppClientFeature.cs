@@ -98,8 +98,10 @@ public sealed class NgAppConfiguration : IConfigurationModel
 }
 
 /// <summary>
-/// Creates the "NgApp" feature of the clients that declare it.
+/// Creates the "NgApp" feature of the clients that declare it. Its engine (<see cref="NgAppClientsAttribute"/>) makes
+/// these clients client applications (their web build).
 /// </summary>
+[NgAppClients]
 public sealed class NgAppClientFeatureDriver : ClientFeatureDriver<NgAppClientFeature, NgAppConfiguration>
 {
     /// <inheritdoc />
@@ -109,5 +111,21 @@ public sealed class NgAppClientFeatureDriver : ClientFeatureDriver<NgAppClientFe
         var typeScript = client.GetFeature<TypeScriptClientFeature>();
         Throw.CheckState( typeScript != null );
         return new NgAppClientFeature( client, model, typeScript );
+    }
+}
+
+/// <summary>
+/// The engine of the "NgApp" client feature, on <see cref="NgAppClientFeatureDriver"/>: a TypeScript client that declares
+/// "NgApp" is a client application, served by its host under its <see cref="NgAppConfiguration.RequestPath"/>.
+/// </summary>
+[System.AttributeUsage( System.AttributeTargets.Class, AllowMultiple = false, Inherited = false )]
+public sealed class NgAppClientsAttribute : EngineAttribute
+{
+    /// <summary>
+    /// Initializes a new <see cref="NgAppClientsAttribute"/>.
+    /// </summary>
+    public NgAppClientsAttribute()
+        : base( "CK.TS.Angular.Engine.NgAppClientsAttributeImpl, CK.TS.Angular.Engine" )
+    {
     }
 }

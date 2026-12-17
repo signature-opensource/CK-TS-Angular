@@ -25,14 +25,10 @@ public class FromScratchTests
             configuration.FirstBinPath.Assemblies.Add( "CK.TS.Angular" );
             configuration.FirstBinPath.Types.Add( typeof( DemoNgModule ) );
 
-            configuration.EnsureAspect<TypeScriptAspectConfiguration>();
-            var ts = configuration.FirstBinPath.EnsureAspect<TypeScriptBinPathAspectConfiguration>();
-            ts.TargetProjectPath = root;
-            ts.IntegrationMode = CKGenIntegrationMode.Inline;
-            // A client application: its base href is its request path.
-            ts.Name = "DemoApp";
-            ts.Kind = ClientKind.App;
-            ts.DevServerPort = 4277;
+            var ts = configuration.FirstBinPath.EnsureTypeScriptClient( "DemoApp" );
+            ts["TargetProjectPath"] = root.Path;
+            // A client application (its "NgApp" feature): its base href is its request path.
+            ((System.Text.Json.Nodes.JsonObject)ts.Parent!)["NgApp"] = new System.Text.Json.Nodes.JsonObject { ["DevServerPort"] = 4277 };
             await configuration.RunSuccessfullyAsync();
 
             var angularJson = File.ReadAllText( root.AppendPart( "angular.json" ) );

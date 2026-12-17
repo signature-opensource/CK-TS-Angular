@@ -2,6 +2,7 @@ using CK.Core;
 using CK.Setup;
 using CK.TypeScript.CodeGen;
 using System;
+using System.Linq;
 
 namespace CK.TS.Angular.Engine;
 
@@ -44,7 +45,7 @@ public static class TypeScriptContextExtensions
     /// <summary>
     /// Gets the angular context for this TypeScriptContext.
     /// <para>
-    /// The <see cref="IAngularContext"/> is registered by the <see cref="AngularCodeGeneratorImpl"/>.
+    /// The <see cref="IAngularContext"/> is the global generator that the <see cref="AngularCodeGeneratorImpl"/> adds.
     /// </para>
     /// </summary>
     /// <param name="context">This context.</param>
@@ -53,12 +54,8 @@ public static class TypeScriptContextExtensions
 
     internal static AngularCodeGeneratorImpl.AngularCodeGen GetAngularCodeGen( this TypeScriptContext context )
     {
-        if( context.Root.Memory.TryGetValue( typeof( AngularCodeGeneratorImpl.AngularCodeGen ), out var o ) )
-        {
-            Throw.DebugAssert( o != null );
-            return (AngularCodeGeneratorImpl.AngularCodeGen)o;
-        }
-        throw new InvalidOperationException( "Angular support has not been initialized." );
+        return context.GlobalGenerators.OfType<AngularCodeGeneratorImpl.AngularCodeGen>().FirstOrDefault()
+               ?? throw new InvalidOperationException( "Angular support has not been initialized." );
     }
 
 }

@@ -1,4 +1,4 @@
-using CK.Setup;
+using CK.Core;
 using CK.TypeScript;
 using System;
 
@@ -14,7 +14,7 @@ namespace CK.TS.Angular;
 /// </para>
 /// </summary>
 [AttributeUsage( AttributeTargets.Class, AllowMultiple = false, Inherited = false )]
-public sealed class NgLocalesAttribute : ContextBoundDelegationAttribute
+public sealed class NgLocalesAttribute : ChildEngineAttribute<ITypeScriptGroupOrPackageAttribute>
 {
     /// <summary>
     /// Initializes a new <see cref="NgLocalesAttribute"/>.

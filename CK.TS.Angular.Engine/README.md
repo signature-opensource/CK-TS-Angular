@@ -80,7 +80,8 @@ from updating the file. In `tsconfig.spec.json`, the `jasmine` types are replace
 `CKGenAppModule.Providers` is a `SourcedProviders`: an array of providers where each one has the `source` that
 registered it. The first one is the `LocaleProvider` of the generated `ts-locales` (source `"CK.TS.Angular"`). Each
 `[NgProvider]` adds its `NgProviderAttribute.ProviderCode`, with the full C# name of the decorated package as its source,
-followed by the `NgProviderAttribute.SourceNameSuffix` when there is one. An application that must configure a provider
+followed by the `NgProviderAttribute.SourceNameSuffix` when there is one: the providers of the packages follow the order
+of the packages in the resource space (a package after the packages it requires). An application that must configure a provider
 differently removes it with `SourcedProviders.exclude( sourceName )` (it throws when no provider has this source) and
 provides its own.
 
@@ -117,8 +118,14 @@ unknown URL to `/`, with the unknown URL in the `notFound` query parameter.
 
 ### The components and the modules
 
+The components and the modules are TypeScript packages: their implementations specialize the
+`TypeScriptGroupOrPackageAttributeImpl` of CK.TypeScript.Engine (engine handlers, see
+[its README](https://github.com/signature-opensource/CK-TypeScript/blob/stable/CK.TypeScript.Engine/README.md#typescript-packages-and-their-resources)),
+and `[NgProvider]`, `[NgProviderImport]`, `[NgLocales]` and `[NgLocalesImport]` are extensions of a package, declared
+after it.
+
 The [`NgComponentAttributeImpl`](NgComponentAttributeImpl.cs) checks that a component is sealed and that its type name
-ends with "Component". Its component name is the kebab-case name without this suffix (`PublicPageComponent` is
+ends with "Component" (an error fails the build). Its component name is the kebab-case name without this suffix (`PublicPageComponent` is
 `public-page`): it is the folder of the component and the name of its `.ts` file, which must be in its resources and
 export the type name without the suffix (`PublicPage`). A component that implements an interface decorated with
 `[NgSingleAbstractComponent]` must have the `NgSingleAbstractComponentAttribute.ComponentName` of this interface.

@@ -11,25 +11,29 @@ namespace CK.TS.Angular.Engine;
 /// <summary>
 /// Implements <see cref="NgModuleAttribute"/>.
 /// </summary>
+[ReaDI]
 public class NgModuleAttributeImpl : TypeScriptGroupOrPackageAttributeImpl
 {
-    readonly string _kebabName;
+    string _kebabName = string.Empty;
 
     /// <summary>
-    /// Initializes a new <see cref="NgModuleAttributeImpl"/>.
+    /// Checks the decorated type (a sealed NgModule whose name ends with "Module") and appends the kebab name of
+    /// the module to the <see cref="TypeScriptGroupOrPackageAttributeImpl.TypeScriptFolder"/>.
     /// </summary>
     /// <param name="monitor">The monitor to use.</param>
-    /// <param name="attr">The attribute.</param>
-    /// <param name="type">The decorated type.</param>
-    public NgModuleAttributeImpl( IActivityMonitor monitor, TypeScriptPackageAttribute attr, Type type )
-        : base( monitor, attr, type )
+    /// <returns>True on success, false on error.</returns>
+    protected override bool OnInitialized( IActivityMonitor monitor )
     {
+        bool success = base.OnInitialized( monitor );
+        var type = DecoratedType;
         if( !typeof( NgModule ).IsAssignableFrom( type ) )
         {
             monitor.Error( $"[NgModule] can only decorate a NgModule: '{type:N}' is not a NgModule." );
+            success = false;
         }
-        (_kebabName, _) = NgComponentAttributeImpl.CheckComponentName( monitor, type, "Module" );
+        success &= NgComponentAttributeImpl.CheckComponentName( monitor, type, "Module", out _kebabName, out _ );
         SetTypeScriptFolder( TypeScriptFolder.AppendPart( _kebabName ) );
+        return success;
     }
 
     /// <summary>

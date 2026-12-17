@@ -14,44 +14,53 @@ namespace CK.TS.Angular.Engine;
 /// <summary>
 /// Implements <see cref="NgComponentAttribute"/>.
 /// </summary>
+[ReaDI]
 public partial class NgComponentAttributeImpl : TypeScriptGroupOrPackageAttributeImpl
 {
-    readonly string _kebabName;
-    readonly string _typeScriptName;
+    string _kebabName = string.Empty;
+    string _typeScriptName = string.Empty;
 
     /// <summary>
-    /// Initializes a new <see cref="NgComponentAttributeImpl"/>.
+    /// Checks the decorated type (a sealed NgComponent whose name ends with "Component") and appends the kebab name of
+    /// the component to the <see cref="TypeScriptGroupOrPackageAttributeImpl.TypeScriptFolder"/>.
     /// </summary>
     /// <param name="monitor">The monitor to use.</param>
-    /// <param name="attr">The attribute.</param>
-    /// <param name="type">The decorated type.</param>
-    public NgComponentAttributeImpl( IActivityMonitor monitor, NgComponentAttribute attr, Type type )
-        : base( monitor, attr, type )
+    /// <returns>True on success, false on error.</returns>
+    protected override bool OnInitialized( IActivityMonitor monitor )
     {
+        bool success = base.OnInitialized( monitor );
+        var type = DecoratedType;
         if( !typeof( INgComponent ).IsAssignableFrom( type ) )
         {
             monitor.Error( $"[NgComponent] can only decorate a NgComponent: '{type:N}' is not a NgComponent." );
+            success = false;
         }
-        (_kebabName, _typeScriptName) = CheckComponentName( monitor, type, "Component" );
+        success &= CheckComponentName( monitor, type, "Component", out _kebabName, out _typeScriptName );
         SetTypeScriptFolder( TypeScriptFolder.AppendPart( _kebabName ) );
+        return success;
     }
 
-    internal static (string Kebab, string TypeScript) CheckComponentName( IActivityMonitor monitor, Type type, string kind )
+    internal static bool CheckComponentName( IActivityMonitor monitor, Type type, string kind, out string kebab, out string typeScript )
     {
+        bool success = true;
         if( !type.IsSealed )
         {
             monitor.Error( $"Ng{kind} must be sealed (specialization is not supported): '{type:N}' must be sealed." );
+            success = false;
         }
         var n = type.Name;
         if( n.Length <= kind.Length || !n.EndsWith( kind ) )
         {
             monitor.Error( $"'{type:N}' is a Ng{kind}, its type name must end with \"{kind}\"." );
+            success = false;
         }
         else
         {
             n = n.Substring( 0, n.Length - kind.Length );
         }
-        return (System.Text.Json.JsonNamingPolicy.KebabCaseLower.ConvertName( n ), n);
+        kebab = System.Text.Json.JsonNamingPolicy.KebabCaseLower.ConvertName( n );
+        typeScript = n;
+        return success;
     }
 
     /// <summary>

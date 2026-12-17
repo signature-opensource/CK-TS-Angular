@@ -8,25 +8,29 @@ namespace CK.TS.Angular.Engine;
 /// <summary>
 /// Implements <see cref="NgRoutedComponentAttribute"/>.
 /// </summary>
+[ReaDI]
 public class NgRoutedComponentAttributeImpl : NgComponentAttributeImpl
 {
     /// <summary>
-    /// Initializes a new <see cref="NgRoutedComponentAttributeImpl"/>.
+    /// Checks the decorated type (a NgRoutedComponent) and its target component (a NgComponent).
     /// </summary>
     /// <param name="monitor">The monitor to use.</param>
-    /// <param name="attr">The attribute.</param>
-    /// <param name="type">The decorated type.</param>
-    public NgRoutedComponentAttributeImpl( IActivityMonitor monitor, NgRoutedComponentAttribute attr, Type type )
-        : base( monitor, attr, type )
+    /// <returns>True on success, false on error.</returns>
+    protected override bool OnInitialized( IActivityMonitor monitor )
     {
+        bool success = base.OnInitialized( monitor );
+        var type = DecoratedType;
         if( !typeof( INgRoutedComponent ).IsAssignableFrom( type ) )
         {
             monitor.Error( $"[NgRoutedComponent] can only decorate a NgRoutedComponent: '{type:N}' is not a NgRoutedComponent." );
+            success = false;
         }
-        if( !typeof( INgComponent ).IsAssignableFrom( attr.TargetComponent ) )
+        if( !typeof( INgComponent ).IsAssignableFrom( Attribute.TargetComponent ) )
         {
-            monitor.Error( $"[NgRoutedComponent] on '{type:C}': TargetRoutedComponent = typeof({attr.TargetComponent:C}) is not a NgComponent." );
+            monitor.Error( $"[NgRoutedComponent] on '{type:C}': TargetRoutedComponent = typeof({Attribute.TargetComponent:C}) is not a NgComponent." );
+            success = false;
         }
+        return success;
     }
 
     /// <summary>

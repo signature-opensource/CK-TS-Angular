@@ -1,4 +1,4 @@
-using CK.Setup;
+using CK.Core;
 using CK.TypeScript;
 using System;
 
@@ -9,7 +9,7 @@ namespace CK.TS.Angular;
 /// <c>ck-gen/ts-locales/locales.ts</c>: <c>import { <see cref="SymbolNames"/> } from '<see cref="From"/>';</c>.
 /// </summary>
 [AttributeUsage( AttributeTargets.Class, AllowMultiple = true, Inherited = false )]
-public sealed class NgLocalesImportAttribute : ContextBoundDelegationAttribute
+public sealed class NgLocalesImportAttribute : ChildEngineAttribute<ITypeScriptGroupOrPackageAttribute>
 {
     /// <summary>
     /// Initializes a new <see cref="NgLocalesImportAttribute"/>.

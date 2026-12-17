@@ -1,4 +1,5 @@
-using CK.Setup;
+using CK.Core;
+using CK.TypeScript;
 using System;
 
 namespace CK.TS.Angular;
@@ -25,7 +26,7 @@ namespace CK.TS.Angular;
 /// </para>
 /// </summary>
 [AttributeUsage( AttributeTargets.Class, AllowMultiple = true, Inherited = false )]
-public sealed class NgProviderImportAttribute : ContextBoundDelegationAttribute
+public sealed class NgProviderImportAttribute : ChildEngineAttribute<ITypeScriptGroupOrPackageAttribute>
 {
     /// <summary>
     /// Initializes a new <see cref="NgProviderAttribute"/>.

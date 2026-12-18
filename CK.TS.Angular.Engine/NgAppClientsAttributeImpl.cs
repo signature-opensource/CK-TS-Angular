@@ -3,6 +3,7 @@ using CK.Engine.ReaDI;
 using CK.Setup;
 using CK.TypeCache;
 using System;
+using System.Linq;
 
 namespace CK.TS.Angular.Engine;
 
@@ -20,9 +21,12 @@ public sealed class NgAppClientsAttributeImpl : EngineAttributeImpl<ICachedType,
     /// <param name="monitor">The monitor.</param>
     /// <param name="app">The App.</param>
     /// <param name="targets">The TypeScript clients of the App.</param>
+    /// <param name="check">The check of the party of the App: the options of the feature are keys of its section.</param>
     [ReaDI]
-    public void CompleteTargets( IActivityMonitor monitor, AppGenContext app, TypeScriptTargets targets )
+    public void CompleteTargets( IActivityMonitor monitor, AppGenContext app, TypeScriptTargets targets, PartyConfigurationCheck? check = null )
     {
+        // There are targets only when there is a check (the clients are declared by the party of the App).
+        var optionNames = check?.GetOptionNames( typeof( NgAppClientFeature ) ).ToList() ?? [];
         foreach( var target in targets.Targets )
         {
             var s = target.ClientSection.TryGetSection( NgAppAppBuilderContributor.NgAppFeatureName );
@@ -33,7 +37,7 @@ public sealed class NgAppClientsAttributeImpl : EngineAttributeImpl<ICachedType,
             if( s.Value == null )
             {
                 var collector = new UserMessageCollector( new CurrentCultureInfo( new TranslationService(), NormalizedCultureInfo.CodeDefault ) );
-                ConfigurationModelReader.TryRead( s, s.Path, collector, out m );
+                ConfigurationModelReader.TryRead( [s], s.Path, collector, out m, optionNames );
                 collector.DumpLogs( monitor );
                 if( m == null ) continue;
             }

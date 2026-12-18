@@ -1,3 +1,4 @@
+using CK.AppIdentity;
 using CK.Core;
 using CK.Setup;
 using CK.Testing;
@@ -12,6 +13,12 @@ using System.Threading.Tasks;
 using static CK.Testing.MonitorTestHelper;
 
 namespace CK.TS.Angular.Tests;
+
+// An option of the "NgApp" client feature (like the "DesktopNgApp" of CK.AppHost.DesktopNgApp): a key of its section.
+[PartyClientFeatureOption( "TestWindow" )]
+public sealed class TestWindowOption : IPartyComponentOption<NgAppClientFeature>
+{
+}
 
 [TestFixture]
 public class NgAppAppBuilderContributorTests
@@ -122,6 +129,15 @@ public class NgAppAppBuilderContributorTests
         props.IndexOf( "Name=\"MiniApp\"" ).ShouldBeLessThan( props.IndexOf( "Name=\"App\"" ) );
         props.ShouldNotContain( "Lib" );
         props.ShouldNotContain( "Off" );
+    }
+
+    [Test]
+    public async Task the_options_of_NgApp_are_keys_of_its_section_Async()
+    {
+        var projectPath = TestHelper.CleanupFolder( TestHelper.GetTypeScriptGeneratedOnlyTargetProjectPath() );
+        var configuration = CreateClientsConfiguration( projectPath, ("App", """{ "RequestPath": "/", "DevServerPort": 4200, "TestWindow": true }""") );
+        configuration.FirstBinPath.Types.Add( typeof( TestWindowOption ) );
+        await configuration.RunSuccessfullyAsync();
     }
 
     [Test]

@@ -9,7 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.1-0.configurator.2.ci.26" />
+    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.1-0.configurator.3" />
     <ProjectReference Include="..\CK.TS.Angular\CK.TS.Angular.csproj" />
   </ItemGroup>
 </Project>

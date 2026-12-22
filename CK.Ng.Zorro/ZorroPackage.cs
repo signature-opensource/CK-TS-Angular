@@ -30,8 +30,8 @@ namespace CK.Ng.Zorro;
             SetLocaleCode = "this.#zorro.setLocale( config.zorro );" )]
 [NgLocalesImport( "NzI18nInterface, NzI18nService", From = "ng-zorro-antd/i18n" )]
 
-[RegisterTypeScriptType( typeof( SimpleUserMessage ) )]
-[RegisterTypeScriptType( typeof( UserMessageLevel ) )]
+[RegisterTypeScriptType<SimpleUserMessage>]
+[RegisterTypeScriptType<UserMessageLevel>]
 [TypeScriptFile( "date-helper.ts", "utcDateToLocal" )]
 [TypeScriptFile( "datetime.pipe.ts", "DateFormatPipe" )]
 [TypeScriptFile( "notification.service.ts", "NotificationService" )]

@@ -3,7 +3,7 @@ using CK.TS.Angular;
 
 namespace CK.Ng.AspNet.Auth;
 
-[TypeScriptPackage]
+[NgPackage]
 [TypeScriptFile( "SomeAuthService.ts", "SomeAuthService" )]
 [NgProviderImport( "SomeAuthService" )]
 [NgProvider( "{provide: SomeAuthService, useValue: new SomeAuthService( 'Some explicit parameter' )}" )]

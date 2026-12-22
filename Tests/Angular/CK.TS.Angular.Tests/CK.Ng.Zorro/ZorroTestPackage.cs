@@ -6,7 +6,7 @@ namespace CK.Ng.Zorro;
 /// <summary>
 /// Minimal implementation of the real CK.Ng.Zorro.ZorroPackage. 
 /// </summary>
-[TypeScriptPackage]
+[NgPackage]
 [TypeScriptImportLibrary( "ng-zorro-antd", "^22", DependencyKind.Dependency )]
 [TypeScriptImportLibrary( "@angular/cdk", "^22", DependencyKind.Dependency )]
 [TypeScriptImportLibrary( "@fortawesome/angular-fontawesome", "^5", DependencyKind.Dependency )]

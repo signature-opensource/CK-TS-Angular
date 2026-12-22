@@ -4,7 +4,7 @@ using CK.TypeScript;
 
 namespace CK.Ng.Zorro;
 
-[TypeScriptPackage]
+[NgPackage]
 [Requires<CK.Ng.Zorro.ZorroTestPackage>]
 public class BackOfficePackage : TypeScriptPackage
 {

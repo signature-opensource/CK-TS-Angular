@@ -7,7 +7,7 @@ namespace CK.Ng.Localization;
 /// Imports the "@ngx-translate/core" library, adds automatic translations loader
 /// based on <c>ck-gen/ts-locales/locales.ts</c>.
 /// </summary>
-[TypeScriptPackage]
+[NgPackage]
 [TypeScriptImportLibrary( "@ngx-translate/core", "^18", DependencyKind.Dependency )]
 
 [TypeScriptFile( "TranslationsLoader.ts", "CKTranslationsLoader" )]

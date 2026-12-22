@@ -7,7 +7,7 @@ namespace CK.Ng.Axios;
 /// Imports axios library and provides the Angular AXIOS injection token
 /// for the default AxiosInstance to use.
 /// </summary>
-[TypeScriptPackage( TypeScriptFolder = "CK/Ng" )]
+[NgPackage( TypeScriptFolder = "CK/Ng" )]
 [TypeScriptImportLibrary( "axios", "^1.7.7", DependencyKind.PeerDependency )]
 [TypeScriptFile( "AXIOSToken.ts", "AXIOS" )]
 [NgProviderImport( "AXIOS" )]

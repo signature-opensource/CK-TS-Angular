@@ -13,7 +13,7 @@ namespace CK.Ng.AspNet.WebSocketChannel;
 /// opens a socket, it registers a handler for its topic.
 /// </para>
 /// </summary>
-[TypeScriptPackage]
+[NgPackage]
 [Requires<WebSocketChannelPackage>]
 [TypeScriptFile( "WS_CONNECTION_URLToken.ts", "WS_CONNECTION_URL" )]
 [NgProviderImport( "inject", From = "@angular/core" )]

@@ -6,7 +6,7 @@ namespace CK.TS.Angular;
 /// <summary>
 /// Required decoration of <see cref="NgModule"/>.
 /// </summary>
-public class NgModuleAttribute : TypeScriptPackageAttribute
+public class NgModuleAttribute : TypeScriptPackageAttribute, INgAppSpaceKindAttribute
 {
     /// <summary>
     /// Initializes a new <see cref="NgModuleAttribute"/>.

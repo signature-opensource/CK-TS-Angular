@@ -11,7 +11,7 @@ namespace CK.TS.Angular;
 /// </para>
 /// </summary>
 [AttributeUsage( AttributeTargets.Class, AllowMultiple = true, Inherited = false )]
-public sealed class NgProviderAttribute : ChildEngineAttribute<ITypeScriptGroupOrPackageAttribute>
+public sealed class NgProviderAttribute : ChildEngineAttribute<ITypeScriptGroupOrPackageAttribute>, INgAppSpaceKindAttribute
 {
     /// <summary>
     /// Initializes a new <see cref="NgProviderAttribute"/> with a single provider definition.

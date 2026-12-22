@@ -10,8 +10,12 @@ namespace CK.TS.Angular;
 /// (<see cref="ITypeScriptFramework"/>) and its web build (<see cref="IWebAppBuild"/>: the Angular builder's output,
 /// "ng serve"). It requires the "TypeScript" feature of the client (<see cref="TypeScriptClientFeature"/>: its project).
 /// Its model is its web build (<see cref="NgAppConfiguration"/>: the request path, the dev server port).
+/// <para>
+/// Its space is <see cref="INgAppSpaceKindAttribute"/>: a client that declares it chooses its Angular packages and
+/// components (its <c>"Types"</c>).
+/// </para>
 /// </summary>
-[PartyClientFeature( "NgApp" )]
+[PartyClientFeature( "NgApp", Space = typeof( INgAppSpaceKindAttribute ) )]
 [Requires<TypeScriptClientFeature>]
 public sealed class NgAppClientFeature : ClientFeature, ITypeScriptFramework, IWebAppBuild
 {

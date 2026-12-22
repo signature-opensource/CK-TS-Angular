@@ -4,7 +4,7 @@ using CK.TypeScript;
 
 namespace CK.Ng.Zorro;
 
-[TypeScriptPackage]
+[NgPackage]
 [TypeScriptImportLibrary( "ng-zorro-antd", "^22", DependencyKind.Dependency )]
 [TypeScriptImportLibrary( "luxon", "^3", DependencyKind.Dependency )]
 [TypeScriptImportLibrary( "@types/luxon", "^3", DependencyKind.DevDependency )]

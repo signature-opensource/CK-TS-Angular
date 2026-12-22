@@ -9,7 +9,7 @@ namespace CK.TS.Angular;
 /// A NgComponent is a <see cref="TypeScriptPackage"/>.
 /// </para>
 /// </summary>
-public class NgComponentAttribute : TypeScriptPackageAttribute
+public class NgComponentAttribute : TypeScriptPackageAttribute, INgAppSpaceKindAttribute
 {
     internal const string BaseActualAttributeTypeAssemblyQualifiedName = "CK.TS.Angular.Engine.NgComponentAttributeImpl, CK.TS.Angular.Engine";
 

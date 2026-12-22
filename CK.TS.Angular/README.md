@@ -33,6 +33,25 @@ time gets them from the generated code). Its other keys are its options.
 }
 ```
 
+### The NgApp space
+
+"NgApp" declares the Angular space: `[PartyClientFeature( "NgApp", Space = typeof( INgAppSpaceKindAttribute ) )]`.
+[`INgAppSpaceKindAttribute`](INgAppSpaceKindAttribute.cs) extends the TypeScript space kind: an Angular type is in both
+spaces, and "NgApp" covers both. The Angular attributes implement it: `[NgComponent]`, `[NgModule]`, `[NgProvider]`,
+`[NgProviderImport]`, `[NgLocales]`, `[NgLocalesImport]` and [`[NgPackage]`](NgPackageAttribute.cs), the
+`[TypeScriptPackage]` of an Angular package (a package whose resources are Angular code, or that requires an Angular
+package or component):
+
+```csharp
+[NgPackage]
+[Requires<CrisAspNetPackage>]
+public class AcmeNgPackage : TypeScriptPackage { }
+```
+
+A package of a space that requires a type of another space must be in that space too (the space rule of CK.Engine's
+type set): a `[TypeScriptPackage]` that requires an Angular package or component is an error, it must be an
+`[NgPackage]`.
+
 ## Usage
 When the target project has no Angular application, the engine creates it with `ng new` and wires the generated code
 into it. An existing application must contain the following.

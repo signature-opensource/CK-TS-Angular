@@ -13,7 +13,7 @@ namespace CK.TS.Angular.Engine;
 /// model (<see cref="NgAppConfiguration"/>) is their web build, that the engine (<see cref="NgAppClientsAttributeImpl"/>)
 /// reads to make them client applications.
 /// <list type="bullet">
-///   <item>"NgApp" requires "TypeScript": a client that declares "NgApp" without "TypeScript" is an error.</item>
+///   <item>"NgApp" requires "TypeScript": a client that declares "NgApp" has it.</item>
 ///   <item>The request paths are unique among the clients of an App.</item>
 /// </list>
 /// </summary>
@@ -40,18 +40,11 @@ public sealed class NgAppAppBuilderContributor : IAppBuilderContributor
     {
         bool success = true;
         // A feature turned off ("NgApp": false) is not there.
-        foreach( var app in _clients.Clients.Where( c => c.Features.TryGetValue( NgAppFeatureName, out var f ) && !string.Equals( f.Value, "false", StringComparison.OrdinalIgnoreCase ) )
-                                                .GroupBy( c => c.App ) )
+        foreach( var app in _clients.Clients.Where( c => c.HasFeature( NgAppFeatureName ) ).GroupBy( c => c.App ) )
         {
             var requestPaths = new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase );
             foreach( var c in app )
             {
-                if( !TypeScriptAppBuilderContributor.HasTypeScript( c ) )
-                {
-                    monitor.Error( $"The {c} declares \"{NgAppFeatureName}\" that requires \"{TypeScriptAppBuilderContributor.FeatureName}\": add \"{TypeScriptAppBuilderContributor.FeatureName}\": true (or its section) to the client." );
-                    success = false;
-                    continue;
-                }
                 // A bare true has no section: the defaults of the model.
                 var m = c.GetCompileView<NgAppConfiguration>( NgAppFeatureName ) ?? new NgAppConfiguration();
                 // The Compile view is not validated (its other values are their defaults): its values are checked here.

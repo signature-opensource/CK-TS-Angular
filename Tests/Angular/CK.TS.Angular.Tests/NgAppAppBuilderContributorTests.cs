@@ -48,7 +48,7 @@ public class NgAppAppBuilderContributorTests
               "FullName": "Sample/$Front",
               "Local": {
                 "PartyClient": {
-                  "App": { "TypeScript": true, "NgApp": { "RequestPath": "/", "DevServerPort": 4200 } },
+                  "App": { "NgApp": { "RequestPath": "/", "DevServerPort": 4200 } },
                   "MiniApp": { "TypeScript": { "ActiveCultures": [ "en", "fr" ] }, "NgApp": { "DevServerPort": 4201 } },
                   "Lib": { "TypeScript": true }
                 }
@@ -61,10 +61,10 @@ public class NgAppAppBuilderContributorTests
         context.Apps[0].CompileValues.ShouldContain( "AppIdentity:Local:PartyClient:MiniApp:NgApp:DevServerPort" );
     }
 
-    [TestCase( """{ "NgApp": { "DevServerPort": 4200 } }""", "requires \"TypeScript\": add \"TypeScript\": true" )]
-    [TestCase( """{ "TypeScript": true, "NgApp": { "RequestPath": "app" } }""", "must start with a '/'." )]
-    [TestCase( """{ "TypeScript": true, "NgApp": { "DevServerPort": 70000 } }""", "is not a port." )]
-    [TestCase( """{ "TypeScript": true, "NgApp": { "DevServerPort": "many" } }""", "DevServerPort" )]
+    [TestCase( """{ "TypeScript": false, "NgApp": { "DevServerPort": 4200 } }""", "requires \"TypeScript\": remove \"TypeScript\": false" )]
+    [TestCase( """{ "NgApp": { "RequestPath": "app" } }""", "must start with a '/'." )]
+    [TestCase( """{ "NgApp": { "DevServerPort": 70000 } }""", "is not a port." )]
+    [TestCase( """{ "NgApp": { "DevServerPort": "many" } }""", "DevServerPort" )]
     public void invalid_clients_are_build_errors( string client, string expected )
     {
         using( TestHelper.Monitor.CollectTexts( out var texts ) )
@@ -84,8 +84,8 @@ public class NgAppAppBuilderContributorTests
                 {
                   "FullName": "Sample/$Front",
                   "Local": { "PartyClient": {
-                    "App": { "TypeScript": true, "NgApp": { "RequestPath": "/mini-app", "DevServerPort": 4200 } },
-                    "MiniApp": { "TypeScript": true, "NgApp": { "DevServerPort": 4201 } } } }
+                    "App": { "NgApp": { "RequestPath": "/mini-app", "DevServerPort": 4200 } },
+                    "MiniApp": { "NgApp": { "DevServerPort": 4201 } } } }
                 }
                 """ );
             success.ShouldBeFalse();

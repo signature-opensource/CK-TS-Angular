@@ -10,7 +10,7 @@ Angular major. Its README gives the details.
 A client of a party (CK.AppIdentity.PartyClient) that is an Angular application has the "NgApp" client feature: the
 [`NgAppClientFeature`](NgAppClientFeature.cs), created by its `NgAppClientFeatureDriver`. It requires the "TypeScript"
 client feature of CK.TypeScript (`TypeScriptClientFeature`: the TypeScript configuration of the client, its project, its
-facts): a client that declares "NgApp" without "TypeScript" is a build error. It is:
+facts): a client that declares "NgApp" has it, `"TypeScript"` is written only for its settings (`false` is an error). It is:
 
 - the TypeScript framework of the client (`ITypeScriptFramework` of CK.TypeScript);
 - its web build (`IWebAppBuild` of CK.AppIdentity.PartyClient): its `ProjectPath` (the one of the "TypeScript" feature),
